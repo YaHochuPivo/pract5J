@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+  <title>Список студентов</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="/styles.css" />
+</head>
+<body>
+<div class="container">
+<div class="toolbar">
+  <h1>Студенты</h1>
+  <form method="get" th:action="@{/students}">
+    <input type="text" name="q" th:value="${q}" placeholder="Поиск по имени/email" />
+    <select name="sort">
+      <option th:value="id" th:selected="${sort=='id'}">ID</option>
+      <option th:value="name" th:selected="${sort=='name'}">Имя</option>
+      <option th:value="email" th:selected="${sort=='email'}">Email</option>
+    </select>
+    <select name="dir">
+      <option th:value="asc" th:selected="${dir=='asc'}">Возр.</option>
+      <option th:value="desc" th:selected="${dir=='desc'}">Убыв.</option>
+    </select>
+    <button type="submit" class="secondary">Применить</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  <div class="card" sec:authorize="hasRole('ADMIN')">
+    <h2>Добавить студента</h2>
+    <form action="#" th:action="@{/students}" method="post" th:object="${student}">
+      <label>Имя</label>
+      <input type="text" th:field="*{name}" placeholder="Имя" required />
+  <div th:if="${#fields.hasErrors('name')}" style="color:red;">
+    <span th:errors="*{name}"></span>
+  </div>
+
+      <label>Email</label>
+      <input type="email" th:field="*{email}" placeholder="Email" required />
+  <div th:if="${#fields.hasErrors('email')}" style="color:red !important;">
+    <span th:errors="*{email}"></span>
+  </div>
+
+      <label for="marks">Оценка</label>
+      <select th:field="*{marks}" id="marks">
+    <option value="" disabled selected>Выберите оценку</option>
+    <option th:each="mark : ${marks}" th:value="${mark.id}" th:text="${mark.description}"></option>
+      </select>
+  <div th:if="${#fields.hasErrors('marks')}" style="color:red;">
+    <span th:errors="*{marks}"></span>
+  </div>
+
+      <label for="department">Кафедра</label>
+      <select th:field="*{department}" id="department">
+    <option value="" disabled selected>Выберите кафедру</option>
+    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+      </select>
+
+      <label for="courses">Курсы</label>
+      <select id="courses" name="courseIds" multiple size="4">
+    <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+      </select>
+
+      <div class="toolbar" style="justify-content:flex-end">
+        <button type="submit">Добавить студента</button>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Список студентов <span sec:authorize="hasRole('ADMIN')" class="muted">(Админ)</span><span sec:authorize="hasRole('TEACHER')" class="muted">(Учитель)</span><span sec:authorize="hasRole('STUDENT')" class="muted">(Студент)</span></h2>
+    <ul class="list">
+      <li th:each="student : ${students}">
+        <div>
+          <div><strong th:text="${student.name}">Имя студента</strong> <span class="pill" th:text="${student.marks.description}">Оценка</span></div>
+          <div class="muted" th:text="${student.email}">email</div>
+        </div>
+        <div class="controls">
+          <a th:href="@{/students/edit/{id}(id=${student.id})}" sec:authorize="hasRole('ADMIN')"><button class="secondary" type="button">Редактировать</button></a>
+          <a th:href="@{/students/delete/{id}(id=${student.id})}" onclick="return confirm('Удалить (можно восстановить через БД)?');" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')"><button class="secondary" type="button">Удалить</button></a>
+          <a th:href="@{/students/delete-hard/{id}(id=${student.id})}" onclick="return confirm('Физически удалить навсегда?');" sec:authorize="hasRole('ADMIN')"><button class="danger" type="button">Удалить навсегда</button></a>
+        </div>
+      </li>
+    </ul>
+    <div class="toolbar">
+      <a th:if="${page.hasPrevious()}" th:href="@{/students(page=${page.number - 1},size=${page.size},sort=${sort},dir=${dir},q=${q})}"><button class="secondary" type="button">Назад</button></a>
+      <span>Стр. <span th:text="${page.number + 1}"></span> из <span th:text="${page.totalPages}"></span></span>
+      <a th:if="${page.hasNext()}" th:href="@{/students(page=${page.number + 1},size=${page.size},sort=${sort},dir=${dir},q=${q})}"><button class="secondary" type="button">Вперёд</button></a>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

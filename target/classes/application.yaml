@@ -1,0 +1,41 @@
+spring:
+  config:
+    name: project2
+  datasource:
+      url: jdbc:postgresql://localhost:5433/project2
+      username: postgres
+      password: 1
+      driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  session:
+    timeout: 3m
+
+# JWT Configuration
+jwt:
+  secret: mySecretKey123456789012345678901234567890
+  expiration: 86400000  # 24 hours
+
+# Swagger Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+server:
+  port: 8888
+  servlet:
+    session:
+      timeout: 3m  # таймаут неактивности (idle)
+
+
+
+
